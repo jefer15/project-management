@@ -1,0 +1,77 @@
+<div class="min-h-screen flex items-center justify-center bg-linear-to-br from-blue-50 to-indigo-100 px-4">
+  <mat-card
+    class="w-full max-w-md shadow-2xl rounded-2xl overflow-hidden transform transition-all duration-300 hover:scale-[1.01]">
+
+    <mat-card-header class="bg-linear-to-r from-blue-600 to-indigo-600 px-8 py-6 flex-col items-center text-white mb-5">
+      <div class="flex items-center gap-3 mb-2">
+        <mat-icon class="text-white"
+          style="font-size:2.4rem;width:2.4rem;height:2.4rem;line-height:2.4rem;">rocket_launch</mat-icon>
+        <h1 class="text-2xl font-bold tracking-wide m-0">ProjectFlow</h1>
+      </div>
+      <p class="text-blue-100 text-sm m-0">Sistema de Gestión de Proyectos</p>
+    </mat-card-header>
+
+    <mat-card-content class="px-8 pt-6 pb-2">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-2">
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput formControlName="email" type="email" placeholder="usuario@test.com" autocomplete="email">
+          <mat-icon matSuffix class="text-gray-400">email</mat-icon>
+          @if (form.get('email')?.touched && form.get('email')?.hasError('required')) {
+          <mat-error>Correo electrónico requerido</mat-error>
+          }
+          @if (form.get('email')?.touched && form.get('email')?.hasError('email')) {
+          <mat-error>Ingrese un correo electrónico válido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Contraseña</mat-label>
+          <input matInput formControlName="password" [type]="hidePassword() ? 'password' : 'text'"
+            autocomplete="current-password">
+          <button mat-icon-button matSuffix type="button" (click)="togglePassword()"
+            [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.get('password')?.touched && form.get('password')?.hasError('required')) {
+          <mat-error>Contraseña requerida</mat-error>
+          }
+        </mat-form-field>
+
+        @if (errorMessage()) {
+        <div class="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm"
+          role="alert">
+          <mat-icon class="text-red-500" style="font-size:1.2rem;width:1.2rem;height:1.2rem;">error_outline</mat-icon>
+          <span>{{ errorMessage() }}</span>
+        </div>
+        }
+
+        <button mat-raised-button color="primary" type="submit"
+          class="w-full h-12 text-base font-medium rounded-lg mt-1 transition-colors duration-200"
+          [disabled]="form.invalid || isLoading()">
+          @if (isLoading()) {
+          <mat-spinner diameter="20" class="inline-block mr-2" />
+          <span>Iniciando sesión...</span>
+          } @else {
+          <mat-icon class="mr-1">login</mat-icon>
+          <span>Iniciar sesión</span>
+          }
+        </button>
+
+      </form>
+    </mat-card-content>
+
+    <mat-card-footer class="px-8 py-5 bg-gray-50 border-t border-gray-100">
+      <div class="flex items-start gap-2 text-gray-500 text-xs">
+        <mat-icon class="text-blue-400 mt-0.5" style="font-size:1rem;width:1rem;height:1rem;">info_outline</mat-icon>
+        <span>
+          Credenciales de prueba:<br>
+          <strong class="text-gray-700">usuario&#64;test.com</strong> /
+          <strong class="text-gray-700">Admin1234!</strong>
+        </span>
+      </div>
+    </mat-card-footer>
+
+  </mat-card>
+</div>

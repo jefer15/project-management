@@ -1,0 +1,78 @@
+services:
+
+  # ═══════════════════════════════════════════════════════
+  #  BASE DE DATOS — SQL Server 2022
+  # ═══════════════════════════════════════════════════════
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: pm_sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA:       "Y"
+      MSSQL_SA_PASSWORD: "SqlServer!Pass2026"
+      MSSQL_PID:         "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - >
+          /opt/mssql-tools18/bin/sqlcmd
+          -S localhost -U sa -P 'SqlServer!Pass2026'
+          -Q 'SELECT 1' -C -b
+          || /opt/mssql-tools/bin/sqlcmd
+          -S localhost -U sa -P 'SqlServer!Pass2026'
+          -Q 'SELECT 1'
+      interval:      10s
+      timeout:       10s
+      retries:       15
+      start_period:  40s
+
+  # ═══════════════════════════════════════════════════════
+  #  BACKEND — .NET 9 Web API
+  # ═══════════════════════════════════════════════════════
+  backend:
+    build:
+      context:    ./ProjectManagementBack
+      dockerfile: Dockerfile
+    container_name: pm_backend
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS:        "http://+:8080"
+      ConnectionStrings__Default: >-
+        Server=db,1433;
+        Database=ProjectManagement;
+        User Id=sa;
+        Password=SqlServer!Pass2026;
+        TrustServerCertificate=True;
+        MultipleActiveResultSets=true;
+        Connection Timeout=60
+      Jwt__Key:      "ProdKey_ProjectFlow_SaaS_2026_SuperSecret_Min32!!"
+      Jwt__Issuer:   "ProjectManagementAPI"
+      Jwt__Audience: "ProjectManagementClient"
+    ports:
+      - "5000:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ═══════════════════════════════════════════════════════
+  #  FRONTEND — Angular 21 + nginx
+  # ═══════════════════════════════════════════════════════
+  frontend:
+    build:
+      context:    ./ProjectManagementFront
+      dockerfile: Dockerfile
+    container_name: pm_frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  sqlserver_data:
+    name: pm_sqlserver_data

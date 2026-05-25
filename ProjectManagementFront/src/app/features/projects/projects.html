@@ -1,0 +1,140 @@
+<mat-toolbar color="primary" class="px-6! shadow-md">
+  <mat-icon class="mr-2">rocket_launch</mat-icon>
+  <span class="font-bold text-lg tracking-wide">ProjectFlow</span>
+
+  @if (workspaceName()) {
+  <button mat-button class="ml-4 text-white opacity-90 hover:opacity-100 flex items-center gap-1"
+    (click)="changeWorkspace()" matTooltip="Cambiar espacio de trabajo">
+    <mat-icon class="text-sm">workspaces</mat-icon>
+    <span>{{ workspaceName() }}</span>
+    <mat-icon class="text-sm">swap_horiz</mat-icon>
+  </button>
+  }
+
+  <span class="flex-1"></span>
+
+  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold mr-3 uppercase tracking-wide"
+    [class]="getRoleColorClass(role())">
+    {{ role() }}
+  </span>
+
+  @if (user()) {
+  <span class="text-sm opacity-90 mr-3 hidden sm:inline">{{ user()!.fullName }}</span>
+  }
+
+  <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>
+
+<div class="min-h-screen bg-gray-50 px-4 sm:px-8 py-8">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-800 m-0">Proyectos</h2>
+      @if (workspaceName()) {
+      <p class="text-sm text-gray-500 mt-2 flex items-center gap-1 m-0">
+        <mat-icon class="text-base" style="font-size:1rem;width:1rem;height:1rem;">workspaces</mat-icon>
+        {{ workspaceName() }}
+      </p>
+      }
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button mat-stroked-button color="primary" class="rounded-lg" (click)="changeWorkspace()"
+        matTooltip="Volver al selector de espacios">
+        <mat-icon class="mr-1">arrow_back</mat-icon>
+        Cambiar espacio
+      </button>
+
+      @if (canCreate()) {
+      <button mat-raised-button color="primary" class="rounded-lg px-5" (click)="openCreateDialog()">
+        <mat-icon class="mr-1">add</mat-icon>
+        Crear proyecto
+      </button>
+      }
+
+      @if (!canCreate()) {
+      <div
+        class="flex items-center gap-1.5 text-blue-600 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-sm"
+        matTooltip="Solo lectura">
+        <mat-icon class="text-base" style="font-size:1rem">visibility</mat-icon>
+        <span>Solo lectura</span>
+      </div>
+      }
+    </div>
+  </div>
+
+  <mat-divider class="mb-8" />
+
+  @if (isLoading()) {
+  <div class="flex flex-col items-center justify-center py-20 gap-4 text-gray-400">
+    <mat-spinner diameter="48" />
+    <p class="text-sm">Cargando proyectos...</p>
+  </div>
+  }
+
+  @if (!isLoading() && errorMessage()) {
+  <div class="flex flex-col items-center justify-center py-16 gap-4 text-gray-500">
+    <mat-icon class="text-5xl opacity-40" style="font-size:3rem">error_outline</mat-icon>
+    <p class="text-sm">{{ errorMessage() }}</p>
+    <button mat-stroked-button color="primary" class="rounded-lg" (click)="loadProjects()">
+      <mat-icon class="mr-1">refresh</mat-icon>
+      Reintentar
+    </button>
+  </div>
+  }
+
+  @if (!isLoading() && !errorMessage() && projects().length === 0) {
+  <div class="flex flex-col items-center justify-center py-20 gap-4 text-gray-400">
+    <mat-icon class="text-6xl opacity-25" style="font-size:4rem">folder_open</mat-icon>
+    <h3 class="text-lg font-medium text-gray-500 m-0">Aún no hay proyectos</h3>
+    @if (canCreate()) {
+    <p class="text-sm m-0">Crea el primer proyecto en este espacio de trabajo.</p>
+    <button mat-raised-button color="primary" class="rounded-lg mt-3" (click)="openCreateDialog()">
+      <mat-icon class="mr-1">add</mat-icon>
+      Crear primer proyecto
+    </button>
+    } @else {
+    <p class="text-sm m-0">Aún no se han creado proyectos en este espacio de trabajo.</p>
+    }
+  </div>
+  }
+
+  @if (!isLoading() && projects().length > 0) {
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    @for (project of projects(); track project.id) {
+    <mat-card
+      class="rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5 border border-gray-100 p-3">
+      <mat-card-header class="flex items-start gap-3 mb-2 mt-5">
+        <div mat-card-avatar
+          class="flex items-center justify-center w-12 h-12 rounded-xl bg-linear-to-br from-indigo-400 to-blue-500 shrink-0">
+          <mat-icon class="text-white"
+            style="font-size:1.5rem;width:1.5rem;height:1.5rem;line-height:1.5rem;">folder</mat-icon>
+        </div>
+        <div>
+          <mat-card-title class="text-base font-semibold leading-tight">{{ project.name }}</mat-card-title>
+          <mat-card-subtitle class="flex items-center gap-1 text-xs mt-1">
+            <mat-icon style="font-size:0.9rem;width:0.9rem;height:0.9rem;">schedule</mat-icon>
+            {{ formatDate(project.createdAt) }}
+          </mat-card-subtitle>
+        </div>
+      </mat-card-header>
+
+      @if (project.description) {
+      <mat-card-content class="pt-2">
+        <p class="text-sm text-gray-600 leading-relaxed line-clamp-2">{{ project.description }}</p>
+      </mat-card-content>
+      } @else {
+      <mat-card-content class="pt-2">
+        <p class="text-sm text-gray-400 italic">Sin descripción</p>
+      </mat-card-content>
+      }
+    </mat-card>
+    }
+  </div>
+
+  <p class="text-center text-xs text-gray-400 mt-10">
+    {{ projects().length }} proyecto{{ projects().length !== 1 ? 's' : '' }} en este espacio de trabajo
+  </p>
+  }
+</div>

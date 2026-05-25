@@ -1,0 +1,83 @@
+<mat-toolbar color="primary" class="px-6! shadow-md">
+  <mat-icon class="mr-2">rocket_launch</mat-icon>
+  <span class="font-bold text-lg tracking-wide">ProjectFlow</span>
+  <span class="flex-1"></span>
+  @if (user()) {
+  <span class="text-sm opacity-90 mr-3 hidden sm:inline">{{ user()!.fullName }}</span>
+  }
+  <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>
+
+<div class="min-h-screen bg-linear-to-br from-blue-50 to-indigo-50 px-4 py-12">
+  <div class="text-center mb-10">
+    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-blue-100 mb-6 shadow-lg">
+      <mat-icon class="text-blue-600"
+        style="font-size:2.5rem;width:2.5rem;height:2.5rem;line-height:2.5rem;">workspaces</mat-icon>
+    </div>
+    <h2 class="text-2xl font-bold text-gray-800 m-0">Seleccionar un espacio de trabajo</h2>
+    <p class="text-gray-500 mt-2 text-sm">Tu nivel de acceso cambia según el espacio de trabajo.</p>
+  </div>
+
+  @if (errorMessage()) {
+  <div
+    class="max-w-xl mx-auto mb-6 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm">
+    <mat-icon class="text-red-400" style="font-size:1.1rem">error_outline</mat-icon>
+    {{ errorMessage() }}
+  </div>
+  }
+
+  <div class="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6 px-2">
+    @for (ws of workspaces(); track ws.workspaceId) {
+    <mat-card
+      class="rounded-2xl shadow-md hover:shadow-xl transition-all duration-200 cursor-pointer hover:-translate-y-1 border border-transparent hover:border-blue-200 p-2"
+      [class.opacity-60]="isLoading() && loadingWorkspaceId() !== ws.workspaceId" (click)="!isLoading() && select(ws)">
+
+      <mat-card-header class="pb-1 flex items-center gap-3">
+        <div mat-card-avatar
+          class="flex items-center justify-center w-12 h-12 rounded-xl bg-linear-to-br from-blue-500 to-indigo-500">
+          <mat-icon class="text-white"
+            style="font-size:1.6rem;width:1.6rem;height:1.6rem;line-height:1.6rem;">workspaces</mat-icon>
+        </div>
+        <div>
+          <mat-card-title class="text-lg font-semibold leading-tight">{{ ws.name }}</mat-card-title>
+          <mat-card-subtitle class="text-xs mt-1">{{ ws.description }}</mat-card-subtitle>
+        </div>
+      </mat-card-header>
+
+      <mat-card-content class="pt-4 pb-2">
+        <div class="flex flex-col gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium w-fit my-2"
+            [class]="getRoleColorClass(ws.role)">
+            <mat-icon style="font-size:1rem;width:1rem;height:1rem;">{{ getRoleIcon(ws.role) }}</mat-icon>
+            {{ ws.role }}
+          </span>
+          <p class="text-xs text-gray-500 m-0">{{ getRoleLabel(ws.role) }}</p>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions class="px-4 pb-4 pt-1">
+        <button mat-raised-button color="primary" class="w-full rounded-lg" [disabled]="isLoading()"
+          (click)="$event.stopPropagation(); select(ws)">
+          @if (loadingWorkspaceId() === ws.workspaceId) {
+          <mat-spinner diameter="18" class="inline-block mr-2" />
+          <span>Entrando...</span>
+          } @else {
+          <div class="flex items-center justify-center gap-1">
+            <mat-icon class="mr-1">arrow_forward</mat-icon>
+            <span>Entrar</span>
+          </div>
+          }
+        </button>
+      </mat-card-actions>
+    </mat-card>
+    } @empty {
+    <div class="col-span-2 text-center py-16 text-gray-400">
+      <mat-icon class="text-6xl opacity-30 mb-4"
+        style="font-size:3rem;width:3rem;height:3rem;">workspaces_outline</mat-icon>
+      <p class="text-sm">No hay espacios de trabajo asignados a tu cuenta.</p>
+    </div>
+    }
+  </div>
+</div>
